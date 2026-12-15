@@ -2484,8 +2484,12 @@
         }
       },
 
-      applyFirebaseGoogleUser(fbUser, showWelcomeToast = false) {
+      async applyFirebaseGoogleUser(fbUser, showWelcomeToast = false) {
         if (!fbUser || !fbUser.email) return;
+        // Pull the shared database first so the latest admin whitelist is used to decide this user's role
+        if (!CloudDbSync.ready) {
+          try { await CloudDbSync.init(); } catch (e) { /* fall back to local data */ }
+        }
         const cleanEmail = SecurityGuard.sanitizePlainText(fbUser.email, 120).toLowerCase();
         const isAdmin = (appState.adminGmailWhitelist || []).includes(cleanEmail);
         const displayName = SecurityGuard.sanitizePlainText(fbUser.displayName || cleanEmail, 100);
@@ -2574,21 +2578,31 @@
       ready: false,
       isApplyingRemote: false,
 
+      _initPromise: null,
+
       async init() {
+        if (this.ready) return true;
+        if (!this._initPromise) {
+          this._initPromise = this._doInit().finally(() => { this._initPromise = null; });
+        }
+        return this._initPromise;
+      },
+
+      async _doInit() {
         if (!FirebasePlatform.ensureInit() || !window.FirebaseSDK) return false;
         try {
-          const { signInAnonymously, signInWithCustomToken, doc, getDoc, onSnapshot } = window.FirebaseSDK;
+          const { signInWithCustomToken, doc, getDoc, onSnapshot } = window.FirebaseSDK;
           const auth = FirebasePlatform.auth;
+
+          // Wait for Firebase to restore any saved Google session before deciding whether anyone is signed in
+          try { await auth.authStateReady(); } catch (e) { /* ignore */ }
 
           if (!auth.currentUser) {
             if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) {
               await signInWithCustomToken(auth, window.__initial_auth_token);
             } else {
-              try {
-                await signInAnonymously(auth);
-              } catch (anonErr) {
-                // Anonymous sign-in may be disabled if only Google Sign-In is enabled; Firestore will sync once Google user signs in
-              }
+              // Nobody signed in yet: cloud data needs a Google login. Retried automatically right after login.
+              return false;
             }
           }
 
