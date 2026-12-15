@@ -487,19 +487,6 @@
             <span id="btnPrimaryGoogleLoginText">Log Masuk dengan Google</span>
           </button>
 
-          <div class="flex items-center justify-between text-[10px] text-slate-400 px-1">
-            <span id="googleOAuthModeBadge" class="inline-flex items-center gap-1.5 font-semibold">
-              <span class="w-1.5 h-1.5 bg-amber-400 inline-block"></span>
-              <span>Mod Semakan Tempatan</span>
-            </span>
-            <button
-              type="button"
-              onclick="openGoogleAccountChooser(true)"
-              class="text-gold-400 hover:text-gold-300 font-bold underline"
-            >
-              Tetapan Google OAuth
-            </button>
-          </div>
         </div>
       </div>
     </div>
@@ -1758,117 +1745,6 @@
   </main>
 
   <!-- ========================================================================
-       MODAL 0A: GOOGLE ACCOUNT CHOOSER (UNIFIED GOOGLE SIGN-IN POPUP)
-       ======================================================================== -->
-  <div id="googleChooserModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-    <div class="bg-obsidian-900 border border-gold-500 arch-box max-w-md w-full shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 bg-obsidian-950 border-b border-obsidian-600 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <svg class="w-4 h-4" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
-            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
-          </svg>
-          <span class="text-xs font-extrabold uppercase tracking-wider text-white">Log Masuk dengan Google</span>
-        </div>
-        <button type="button" onclick="closeGoogleAccountChooser()" class="text-slate-400 hover:text-white text-xs font-extrabold px-2 py-1 border border-obsidian-600 arch-box">
-          ✕
-        </button>
-      </div>
-
-      <div class="p-6 space-y-4">
-        <div class="text-center space-y-1">
-          <h3 class="text-base font-extrabold text-white">Pilih akaun Google anda</h3>
-          <p class="text-xs text-slate-400">
-            untuk meneruskan ke <strong class="text-gold-400">Sistem Ruang Niaga ASiD</strong>
-          </p>
-        </div>
-
-        <!-- Real Google OAuth Trigger (when configured) -->
-        <div id="realGoogleOAuthBox" class="hidden bg-emerald-950/60 border border-emerald-500/70 p-3.5 arch-box space-y-2.5 text-center">
-          <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
-            Google OAuth 2.0 Sebenar Aktif
-          </div>
-          <button
-            type="button"
-            onclick="GoogleAuthService.signInWithGoogle()"
-            class="w-full py-2.5 px-4 bg-white hover:bg-slate-100 text-slate-900 font-extrabold text-xs uppercase tracking-wider border border-gold-500 arch-box flex items-center justify-center gap-2"
-          >
-            <span>Teruskan dengan Pop-up Google Rasmi</span>
-          </button>
-        </div>
-
-        <div id="googleChooserAccountList" class="divide-y divide-obsidian-600 border border-obsidian-600 bg-obsidian-950/70 arch-box overflow-hidden max-h-56 overflow-y-auto"></div>
-
-        <!-- Custom Google Email Entry inside Chooser -->
-        <form onsubmit="handleCustomGoogleAccountSubmit(event)" class="pt-3 border-t border-obsidian-600 space-y-2.5">
-          <label for="inpChooserCustomEmail" class="block text-[11px] font-bold uppercase tracking-wider text-slate-300">
-            Atau masukkan alamat emel Google / UiTM:
-          </label>
-          <div class="flex gap-2">
-            <input
-              id="inpChooserCustomEmail"
-              type="email"
-              required
-              maxlength="120"
-              placeholder="namaanda@gmail.com / @uitm.edu.my"
-              class="flex-1 px-3 py-2 text-xs arch-input"
-            />
-            <button
-              type="submit"
-              class="px-4 py-2 bg-royal-600 hover:bg-royal-500 text-white font-extrabold text-xs uppercase tracking-wider border border-gold-500/70 arch-box shrink-0"
-            >
-              Teruskan
-            </button>
-          </div>
-          <div id="chooserErrorAlert" class="hidden p-2.5 bg-red-950/85 border border-red-500 text-red-200 text-[11px] font-semibold arch-box"></div>
-        </form>
-
-        <!-- Inline Firebase / Google OAuth Setup for Vercel -->
-        <div class="pt-3 border-t border-obsidian-600">
-          <button
-            type="button"
-            onclick="toggleFirebaseOAuthConfigPanel()"
-            class="w-full flex items-center justify-between text-left text-[11px] font-extrabold uppercase tracking-wider text-gold-400 hover:text-gold-300"
-          >
-            <span>⚙ Sambung Google OAuth Sebenar (Untuk Vercel)</span>
-            <span id="firebaseConfigChevron">▼</span>
-          </button>
-
-          <div id="firebaseOAuthConfigPanel" class="hidden mt-3 bg-obsidian-950 border border-obsidian-600 p-3.5 arch-box space-y-2.5 text-[11px]">
-            <p class="text-slate-300 leading-relaxed">
-              Tampal objek <code class="text-gold-400">firebaseConfig</code> dari Firebase Console anda di bawah untuk mengaktifkan <strong>Google Sign-In sebenar</strong> dan pangkalan data awan di Vercel:
-            </p>
-            <textarea
-              id="inpFirebaseConfigJson"
-              rows="5"
-              placeholder='{"apiKey": "AIzaSy...", "authDomain": "projek-anda.firebaseapp.com", "projectId": "projek-anda", "storageBucket": "projek-anda.firebasestorage.app", "messagingSenderId": "123456789", "appId": "1:123456789:web:abcdef"}'
-              class="w-full p-2.5 text-[11px] font-mono arch-input"
-            ></textarea>
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                onclick="saveCustomFirebaseConfigFromUi()"
-                class="flex-1 py-2 px-3 bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-[10px] uppercase tracking-wider arch-box"
-              >
-                Aktifkan Google OAuth
-              </button>
-              <button
-                type="button"
-                onclick="clearCustomFirebaseConfigFromUi()"
-                class="py-2 px-2.5 bg-obsidian-800 hover:bg-red-950 text-red-300 border border-obsidian-600 text-[10px] font-bold uppercase arch-box"
-              >
-                Reset
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================
        MODAL 0B: ADMIN GOOGLE ACCOUNT WHITELIST MANAGEMENT MODAL
        ======================================================================== -->
   <div id="adminWhitelistModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 no-print">
@@ -2635,7 +2511,7 @@
 
       async signInWithGoogle() {
         if (!FirebasePlatform.ensureInit() || !window.FirebaseSDK) {
-          openGoogleAccountChooser(false);
+          showToast('Sambungan ke Google belum sedia. Sila muat semula halaman dan cuba lagi.', 'error');
           return;
         }
 
@@ -2661,7 +2537,6 @@
             }
             if (popupErr && popupErr.code === 'auth/unauthorized-domain') {
               showToast(`Domain "${window.location.hostname}" belum ditambah dalam Firebase Console > Authentication > Settings > Authorized domains.`, 'error');
-              openGoogleAccountChooser(true);
             } else if (popupErr && popupErr.code !== 'auth/popup-closed-by-user') {
               showToast(`Log masuk Google gagal: ${popupErr.message || popupErr.code}`, 'error');
             }
@@ -3210,211 +3085,11 @@
        GOOGLE SIGN-IN AUTHENTICATION & ROLE ROUTING
        ======================================================================== */
     function initiateGoogleLogin() {
-      if (GoogleAuthService.isConfigured()) {
-        GoogleAuthService.signInWithGoogle();
-      } else {
-        openGoogleAccountChooser(false);
-      }
+      GoogleAuthService.signInWithGoogle();
     }
 
-    function openGoogleAccountChooser(expandConfig = false) {
-      const listEl = document.getElementById('googleChooserAccountList');
-      const errEl = document.getElementById('chooserErrorAlert');
-      const realBox = document.getElementById('realGoogleOAuthBox');
-      const cfgPanel = document.getElementById('firebaseOAuthConfigPanel');
-      const cfgInput = document.getElementById('inpFirebaseConfigJson');
-      if (errEl) errEl.classList.add('hidden');
-
-      if (realBox) {
-        realBox.classList.toggle('hidden', !GoogleAuthService.isConfigured());
-      }
-
-      if (cfgInput) {
-        const currentCfg = FirebasePlatform.getConfig();
-        cfgInput.value = currentCfg ? JSON.stringify(currentCfg, null, 2) : '';
-      }
-
-      if (cfgPanel) {
-        cfgPanel.classList.toggle('hidden', !expandConfig);
-        const chev = document.getElementById('firebaseConfigChevron');
-        if (chev) chev.textContent = expandConfig ? '▲' : '▼';
-      }
-
-      const sampleAccounts = [
-        { email: '2024411422@student.uitm.edu.my', name: 'Pentadbir JKTSRN (UiTM Dengkil)', tag: 'PENTADBIR' },
-        { email: 'hep.asasi.uitm@uitm.edu.my', name: 'Unit HEP Asasi UiTM Dengkil', tag: 'PENTADBIR' },
-        { email: 'faizalkopi@gmail.com', name: 'Ahmad Faizal Bin Roslan', tag: 'PEMOHON' },
-        { email: 'syahirah.studio@gmail.com', name: 'Nadia Syahirah Binti Mazlan', tag: 'PEMOHON' }
-      ];
-
-      (appState.adminGmailWhitelist || []).forEach((email) => {
-        if (!sampleAccounts.some((a) => a.email.toLowerCase() === email.toLowerCase())) {
-          sampleAccounts.unshift({ email, name: 'Pentadbir Sah JKTSRN', tag: 'PENTADBIR' });
-        }
-      });
-
-      listEl.innerHTML = sampleAccounts.map((acc) => {
-        const isAdmin = (appState.adminGmailWhitelist || []).includes(acc.email.toLowerCase());
-        const initial = acc.email.charAt(0).toUpperCase();
-        return `
-          <button
-            type="button"
-            onclick="loginWithGoogleAccount(${escapeJsAttr(acc.email)}, ${escapeJsAttr(acc.name)})"
-            class="w-full px-4 py-3 hover:bg-obsidian-800 text-left flex items-center justify-between gap-3 transition-colors"
-          >
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-8 h-8 ${isAdmin ? 'bg-royal-700 border-gold-500' : 'bg-obsidian-700 border-obsidian-500'} border text-white font-extrabold text-xs flex items-center justify-center arch-box shrink-0">
-                ${escapeHtml(initial)}
-              </div>
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-white truncate">${escapeHtml(acc.name)}</div>
-                <div class="text-[11px] text-slate-400 truncate">${escapeHtml(acc.email)}</div>
-              </div>
-            </div>
-            <span class="px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${isAdmin ? 'bg-royal-900 text-gold-400 border border-gold-500/50' : 'bg-obsidian-800 text-slate-300 border border-obsidian-600'} arch-box shrink-0">
-              ${isAdmin ? 'ADMIN' : 'PEMOHON'}
-            </span>
-          </button>
-        `;
-      }).join('');
-
-      document.getElementById('googleChooserModal').classList.remove('hidden');
-    }
-
-    function closeGoogleAccountChooser() {
-      document.getElementById('googleChooserModal').classList.add('hidden');
-    }
-
-    function toggleFirebaseOAuthConfigPanel() {
-      const panel = document.getElementById('firebaseOAuthConfigPanel');
-      const chev = document.getElementById('firebaseConfigChevron');
-      if (!panel) return;
-      const isHidden = panel.classList.contains('hidden');
-      panel.classList.toggle('hidden', !isHidden);
-      if (chev) chev.textContent = isHidden ? '▲' : '▼';
-    }
-
-    async function saveCustomFirebaseConfigFromUi() {
-      const raw = (document.getElementById('inpFirebaseConfigJson')?.value || '').trim();
-      const errEl = document.getElementById('chooserErrorAlert');
-      if (errEl) errEl.classList.add('hidden');
-
-      if (!raw) {
-        if (errEl) {
-          errEl.textContent = 'Sila tampal objek JSON firebaseConfig daripada Firebase Console.';
-          errEl.classList.remove('hidden');
-        }
-        return;
-      }
-
-      try {
-        // Support pasting either pure JSON or JS object snippet like { apiKey: "...", ... }
-        const normalizedJson = raw
-          .replace(/^(const|let|var)\s+firebaseConfig\s*=\s*/i, '')
-          .replace(/;\s*$/, '')
-          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-          .replace(/'/g, '"');
-        const parsed = JSON.parse(normalizedJson);
-        if (!parsed.apiKey || !parsed.authDomain) {
-          throw new Error('Kekunci apiKey dan authDomain diperlukan.');
-        }
-
-        localStorage.setItem(FIREBASE_CFG_STORAGE_KEY, JSON.stringify(parsed));
-        window.EXTERNAL_FIREBASE_CONFIG = parsed;
-        FirebasePlatform.initialized = false;
-        await GoogleAuthService.init();
-        await CloudDbSync.init();
-        showToast('Konfigurasi Google OAuth & Cloud berjaya disimpan! Sila log masuk dengan Google.', 'success');
-        openGoogleAccountChooser(false);
-      } catch (e) {
-        if (errEl) {
-          errEl.textContent = 'Format firebaseConfig tidak sah. Pastikan mengandungi "apiKey" dan "authDomain".';
-          errEl.classList.remove('hidden');
-        }
-      }
-    }
-
-    function clearCustomFirebaseConfigFromUi() {
-      localStorage.removeItem(FIREBASE_CFG_STORAGE_KEY);
-      window.EXTERNAL_FIREBASE_CONFIG = {
-        apiKey: "",
-        authDomain: "",
-        projectId: "",
-        storageBucket: "",
-        messagingSenderId: "",
-        appId: ""
-      };
-      FirebasePlatform.initialized = false;
-      GoogleAuthService.updateLoginBadgeUI();
-      const cfgInput = document.getElementById('inpFirebaseConfigJson');
-      if (cfgInput) cfgInput.value = '';
-      showToast('Tetapan Google OAuth tersuai dipadam.', 'info');
-    }
-
-    function handleCustomGoogleAccountSubmit(event) {
-      event.preventDefault();
-      const errEl = document.getElementById('chooserErrorAlert');
-      if (errEl) errEl.classList.add('hidden');
-
-      const inp = document.getElementById('inpChooserCustomEmail');
-      const rawEmail = SecurityGuard.sanitizePlainText(inp?.value || '', 120).toLowerCase();
-      const threat = SecurityGuard.detectAttackVector(rawEmail, 'Emel Google');
-      if (threat) {
-        if (errEl) {
-          errEl.textContent = threat;
-          errEl.classList.remove('hidden');
-        }
-        return;
-      }
-
-      if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(rawEmail)) {
-        if (errEl) {
-          errEl.textContent = 'Sila masukkan alamat emel Google atau UiTM yang sah.';
-          errEl.classList.remove('hidden');
-        }
-        return;
-      }
-
-      if (inp) inp.value = '';
-      const displayName = rawEmail.split('@')[0];
-      loginWithGoogleAccount(rawEmail, displayName);
-    }
-
-    function loginWithGoogleAccount(email, displayName = '') {
-      if (!SecurityGuard.checkRateLimit('google_login', 15, 60000)) {
-        showToast('Terlalu banyak percubaan log masuk. Sila cuba sebentar lagi.', 'error');
-        return;
-      }
-
-      const cleanEmail = SecurityGuard.sanitizePlainText(email, 120).toLowerCase();
-      const cleanName = SecurityGuard.sanitizePlainText(displayName || cleanEmail, 100);
-      const threat = SecurityGuard.detectAttackVector(cleanEmail + ' ' + cleanName, 'Sesi Log Masuk Google');
-      if (threat) {
-        showToast(threat, 'error');
-        return;
-      }
-
-      if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(cleanEmail)) {
-        showToast('Alamat emel tidak sah.', 'error');
-        return;
-      }
-
-      const isAdmin = (appState.adminGmailWhitelist || []).includes(cleanEmail);
-      appState.currentUser = {
-        email: cleanEmail,
-        name: cleanName,
-        photoURL: '',
-        uid: '',
-        provider: 'local-google-chooser',
-        role: isAdmin ? 'ADMIN' : 'APPLICANT',
-        loggedInAt: new Date().toISOString()
-      };
-
-      saveAppState(false);
-      closeGoogleAccountChooser();
-      applyAuthSessionUI();
-      showToast(`Log masuk berjaya sebagai ${isAdmin ? 'Pentadbir JKTSRN' : 'Pemohon'} (${cleanEmail}).`, 'success');
-    }
+    // Kept as a harmless no-op because the Google auth flow calls it after login.
+    function closeGoogleAccountChooser() {}
 
     async function logoutGmailUser() {
       await GoogleAuthService.signOutGoogle();
